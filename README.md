@@ -1,5 +1,7 @@
 # Claude 状态站 · Claude Status Board
 
+**简体中文** | [English](README.en.md)
+
 一个轻量自托管的小网站，把两类信息汇到一处：
 
 1. **Claude 是否正常 / "Claude down"** —— 实时拉取官方状态页 `status.claude.com`（Statuspage API），显示总体状态、各组件状态灯、进行中的事件和计划维护。
@@ -145,9 +147,8 @@ CLASSIFIER_MODEL=claude-haiku-4-5
 ```bash
 npm run gen:vapid
 # 打印 VAPID_PUBLIC_KEY= / VAPID_PRIVATE_KEY=
-#   公钥 → 填进 wrangler.toml 的 [vars] VAPID_PUBLIC_KEY(可入仓)
-#   私钥 → npx wrangler secret put VAPID_PRIVATE_KEY(机密,绝不入仓/下发前端)
-#   VAPID_SUBJECT 设成你的 mailto:邮箱(push 服务要求)
+#   公钥/私钥/subject 都用 npx wrangler secret put 注入(见「部署」一节),不入仓
+#   本地开发则写进 .env;VAPID_SUBJECT 设成你的 mailto:邮箱(push 服务要求)
 npm run gen:icons      # (可选)重新生成 PWA / 通知图标
 ```
 
@@ -219,3 +220,9 @@ npm install && npm start          # 读 .env，setInterval 轮询，写 data/eve
 
 - 种子数据里标 `sample: true` 的（新模型 / 新闻各一条）只是占位示例，前端会显示「示例数据」徽标；两条 reset 推文是截图里的真实内容。
 - 分类器字段 `classifier` 会标明该条是 `rules` / `claude` / `rules(fallback)`，方便排查。
+
+---
+
+## 许可证
+
+[MIT](LICENSE)
