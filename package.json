@@ -1,0 +1,27 @@
+{
+  "name": "claude-status-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude 状态站 / Claude status board — live status.claude.com + classified official-account tweets (resets / new models / news).",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "poll": "node -e \"import('./src/poller.js').then(m=>m.runOnce())\"",
+    "cf:dev": "npx wrangler dev",
+    "cf:deploy": "npx wrangler deploy",
+    "cf:seed": "node scripts/build-kv-seed.js && npx wrangler kv key put doc --path data/kv-seed.json --binding STATUS_KV --remote",
+    "merge": "node scripts/merge-events.js",
+    "gen:vapid": "node scripts/gen-vapid.js",
+    "gen:icons": "node scripts/gen-icons.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.69.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

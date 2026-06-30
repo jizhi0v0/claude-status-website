@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "status-fixtures",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["X_BEARER_TOKEN=", "CLASSIFY_MODE=rules", "POLL_INTERVAL_SECONDS=99999", "node", "server.js"],
+      "port": 8787
+    }
+  ]
+}

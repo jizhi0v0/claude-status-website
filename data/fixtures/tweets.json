@@ -1,0 +1,37 @@
+{
+  "_comment": "种子数据。前两条是用户截图里的真实 @ClaudeDevs 推文（reset）。后面标 sample:true 的是占位示例，仅用于在没有 X API token 时把页面跑通。配好 X_BEARER_TOKEN 后会自动改用真实抓取。",
+  "tweets": [
+    {
+      "id": "seed-reset-20260620",
+      "account": "ClaudeDevs",
+      "created_at": "2026-06-20T17:30:00.000Z",
+      "url": "https://x.com/ClaudeDevs",
+      "sample": false,
+      "text": "Update: we've gone ahead and reset 5-hour and weekly usage limits for everyone, across all plans. Enjoy your weekend!"
+    },
+    {
+      "id": "seed-reset-20260619",
+      "account": "ClaudeDevs",
+      "created_at": "2026-06-19T23:50:00.000Z",
+      "url": "https://x.com/ClaudeDevs",
+      "sample": false,
+      "text": "Earlier today, ~3% of Claude Code Max and Pro users hit a bug that showed an incorrect weekly usage limit, and in some cases blocked them from sending messages. This is fixed, and we're resetting 5-hour and weekly limits for everyone affected. Apologies for the disruption."
+    },
+    {
+      "id": "seed-model-sample",
+      "account": "AnthropicAI",
+      "created_at": "2026-06-12T16:00:00.000Z",
+      "url": "https://x.com/AnthropicAI",
+      "sample": true,
+      "text": "Introducing Claude Fable 5 — our most capable model yet, with a 1M token context window. Rolling out today to the API and Claude apps."
+    },
+    {
+      "id": "seed-news-sample",
+      "account": "claudeai",
+      "created_at": "2026-06-10T15:00:00.000Z",
+      "url": "https://x.com/claudeai",
+      "sample": true,
+      "text": "Claude Code is now available in the web app and as a desktop app for Mac and Windows. Same agent, more places to run it."
+    }
+  ]
+}

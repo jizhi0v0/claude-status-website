@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.local
+data/events.json
+data/kv-seed.json
+data/push-subs.json
+data/status-snap.json
+*.log
+.DS_Store
+
+# Cloudflare / wrangler
+.wrangler/
+.dev.vars

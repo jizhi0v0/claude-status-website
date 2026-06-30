@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claude 状态站</title>
+    <!-- 首屏前就按已选语言定标题 + html lang,避免双语并列/中英闪烁(JS 加载后 app.js 再持续同步) -->
+    <script>
+      try {
+        var _l = localStorage.getItem('lang') || 'zh';
+        document.documentElement.lang = _l;
+        document.title = _l === 'en' ? 'Claude Status' : 'Claude 状态站';
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Claude 状态站 · 动态"
+      href="/feed.xml?lang=zh"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cc7c5e'/%3E%3C/svg%3E"
+    />
+    <!-- PWA / 通知:manifest + iOS 主屏图标(iOS 仅"添加到主屏幕"后才能收推送) -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <meta name="theme-color" content="#c8401f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Claude Status" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"></span>
+        <span data-i18n="title">Claude 状态站</span>
+      </div>
+      <div class="topbar-right">
+        <button id="refreshBtn" class="ghost-btn" title="refresh" aria-label="refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+        <button id="notifyBtn" class="ghost-btn" hidden title="notifications" aria-label="notifications" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+        </button>
+        <div class="lang-toggle" id="langToggle">
+          <button data-lang="zh" class="active">中</button>
+          <button data-lang="en">EN</button>
+        </div>
+        <a id="rssLink" class="ghost-btn" href="/feed.xml?lang=zh" title="RSS">RSS</a>
+      </div>
+    </header>
+
+    <!-- 通知提示(iOS 需先"添加到主屏幕";或权限被拒等)。默认隐藏,由 app.js 控制。 -->
+    <div id="notifyHint" class="notify-hint" hidden>
+      <span id="notifyHintText"></span>
+      <button id="notifyHintClose" aria-label="close">✕</button>
+    </div>
+
+    <main>
+      <!-- 大横幅：Claude 是否正常 -->
+      <section id="banner" class="banner loading">
+        <div class="banner-dot"></div>
+        <div class="banner-text">
+          <div class="banner-title" id="bannerTitle">…</div>
+          <div class="banner-sub" id="bannerSub"></div>
+        </div>
+        <a
+          class="banner-link"
+          id="statusLink"
+          href="https://status.claude.com"
+          target="_blank"
+          rel="noopener"
+          data-i18n="official"
+          >官方状态页 ↗</a
+        >
+      </section>
+
+      <!-- 组件状态灯 -->
+      <section class="card">
+        <h2 data-i18n="components">服务组件</h2>
+        <div id="components">
+          <!-- 首屏骨架:数据到达后由 renderComponents 整块替换 -->
+          <div class="skel-comps" aria-hidden="true">
+            <span class="skel skel-line head"></span>
+            <div class="skel-comp-grid">
+              <div class="skel-row"><span class="skel skel-dot"></span><span class="skel skel-line"></span></div>
+              <div class="skel-row"><span class="skel skel-dot"></span><span class="skel skel-line"></span></div>
+              <div class="skel-row"><span class="skel skel-dot"></span><span class="skel skel-line"></span></div>
+              <div class="skel-row"><span class="skel skel-dot"></span><span class="skel skel-line"></span></div>
+              <div class="skel-row"><span class="skel skel-dot"></span><span class="skel skel-line"></span></div>
+              <div class="skel-row"><span class="skel skel-dot"></span><span class="skel skel-line"></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 进行中的事件 / 计划维护 -->
+      <section class="card" id="incidentsCard" hidden>
+        <h2 data-i18n="incidents">进行中的事件</h2>
+        <div id="incidents"></div>
+      </section>
+
+      <!-- 分类后的官方推文 -->
+      <section class="card">
+        <div class="card-head">
+          <h2 data-i18n="feed">官方动态</h2>
+          <div class="filters" id="filters">
+            <button data-cat="all" class="active" data-i18n="f_all">全部</button>
+            <button data-cat="reset" data-i18n="f_reset">额度重置</button>
+            <button data-cat="new_model" data-i18n="f_model">新模型</button>
+            <button data-cat="new_feature" data-i18n="f_feature">新功能</button>
+            <button data-cat="news" data-i18n="f_news">新闻</button>
+          </div>
+        </div>
+        <div id="feed" class="feed">
+          <!-- 首屏骨架:数据到达后由 renderFeed 整块替换 -->
+          <div class="skel-feed" aria-hidden="true">
+            <div class="skel-card">
+              <div class="skel-card-side"><span class="skel skel-chip"></span><span class="skel skel-chip sm"></span></div>
+              <div class="skel-card-main"><span class="skel skel-line lg"></span><span class="skel skel-line"></span><span class="skel skel-line short"></span></div>
+            </div>
+            <div class="skel-card">
+              <div class="skel-card-side"><span class="skel skel-chip"></span><span class="skel skel-chip sm"></span></div>
+              <div class="skel-card-main"><span class="skel skel-line lg"></span><span class="skel skel-line"></span><span class="skel skel-line short"></span></div>
+            </div>
+            <div class="skel-card">
+              <div class="skel-card-side"><span class="skel skel-chip"></span><span class="skel skel-chip sm"></span></div>
+              <div class="skel-card-main"><span class="skel skel-line lg"></span><span class="skel skel-line"></span><span class="skel skel-line short"></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="footMeta"></span>
+      <span class="dot">·</span>
+      <span data-i18n="datasrc"
+        >状态来自 status.claude.com，动态来自官方 X 账户</span
+      >
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

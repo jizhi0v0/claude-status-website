@@ -1,0 +1,49 @@
+# Cloudflare 部署配置。详见 README「部署 · Cloudflare」。
+name = "claude-status"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+# 静态前端(public/)由 ASSETS 绑定托管;/api/* 命中 Worker。
+assets = { directory = "./public", binding = "ASSETS" }
+
+# 分类结果存 KV。先 `npx wrangler kv namespace create STATUS_KV`,把返回的 id 换到下面。
+# 注:这个 id 不是密钥(没有你的账号凭证用不了),但属于你账号的资源 —— clone 本仓库的人
+# 必须换成自己创建的 namespace id,否则部署会因 namespace 不属于其账号而报错。
+kv_namespaces = [
+  { binding = "STATUS_KV", id = "9572e6f592d640ad9c24c9340d0f9c86" }  # ← 换成你自己的
+]
+
+# 订阅端点限速改用 KV 自实现(见 worker.js rateLimited):Workers 原生 Rate Limiting
+# 绑定在本账户/计划上实测不生效(固定 key 探测 15 次仍全 success),故不依赖它。
+
+# 定时抓取(UTC 时区)。分时段:美西白天=官方账户活跃期,加密到每 5 分钟;
+# 其余时段每 30 分钟。靠 since_id 增量 + KV 缓存的 user id,频率提高几乎不增加费用。
+# 活跃 UTC 14:00–01:59 = 北京 22:00–09:59;样本攒多后可再微调时间窗。
+[triggers]
+crons = [
+  "*/5 14-23 * * *",   # UTC 14–23 活跃 → 每 5 分钟
+  "*/5 0-1 * * *",     # UTC 0–1   活跃续 → 每 5 分钟
+  "*/30 2-13 * * *",   # UTC 2–13  平峰 → 每 30 分钟
+]
+
+# 非敏感配置。敏感项用 `wrangler secret put`(见下),不要写在这里。
+[vars]
+STATUS_BASE = "https://status.claude.com"
+X_ACCOUNTS = "ClaudeDevs,AnthropicAI,claudeai"
+X_MAX_RESULTS = "20"
+CLASSIFY_MODE = "hybrid"
+CLASSIFIER_PROVIDER = "openai"          # DeepSeek = OpenAI 兼容
+LLM_BASE_URL = "https://api.deepseek.com"
+CLASSIFIER_MODEL = "deepseek-chat"      # DeepSeek V4 的模型名按其文档填
+
+# Web Push(VAPID):公钥/subject/私钥都用 secret 注入(见下)。公钥本身不敏感,
+# 但这里用 secret 是为了让 clone 本仓库的人各自生成自己的密钥对(npm run gen:vapid)。
+
+# 用 secret 注入(不进仓库):
+#   wrangler secret put X_BEARER_TOKEN
+#   wrangler secret put LLM_API_KEY        # DeepSeek key
+#   wrangler secret put REFRESH_TOKEN
+#   wrangler secret put VAPID_PRIVATE_KEY  # scripts/gen-vapid.js 打印的私钥
+#   wrangler secret put VAPID_PUBLIC_KEY   # scripts/gen-vapid.js 打印的公钥
+#   wrangler secret put VAPID_SUBJECT      # 你的联系邮箱,如 mailto:you@example.com
