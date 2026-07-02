@@ -80,9 +80,18 @@ export function classifyByRules(tweet) {
     );
   const isDistribution = mentionsCloud && availabilityVerb;
 
+  // 回归/重新上线:已有模型重新可用(常附带安全措施更新/临时开放窗口)→ news,不是新模型。
+  // 例:"Fable 5 returns"、"Claude Opus 4.7 is back"。命中「回归动词」即可,不要求带发布动词。
+  const isReRelease =
+    /\b(returns?|returning|is back|back online|re-?releas(e|ed|ing)|re-?launch(es|ed|ing)?|re-?enabl(e|ed)|reinstat(e|ed))\b/.test(t) ||
+    /\bavailable again\b/.test(t) ||
+    (availabilityVerb && /\bagain\b/.test(t)) ||
+    /回归|重新上线|回来了|恢复上线|再次上线/.test(tweet.text);
+
   let category = 'news';
   if (isReset) category = 'reset';
   else if (isDistribution) category = 'news';
+  else if (isReRelease) category = 'news';
   else if (isNewModel) category = 'new_model';
   else if (isNewFeature) category = 'new_feature';
 
@@ -192,12 +201,12 @@ We care about exactly three categories — "reset", "new_model", and "new_featur
 
 Pick exactly one category:
 - "reset": announcements about resetting usage limits (5-hour / weekly / rate limits / quota), whether proactively (goodwill) or to remediate a bug/incident.
-- "new_model": announcing or launching a new Claude *model* (e.g. Claude Opus 4.8, Claude Fable 5). An actual model only — never a product or feature.
+- "new_model": announcing or launching a new Claude *model* (e.g. Claude Opus 4.8, Claude Fable 5). An actual model only — never a product or feature. The model must be genuinely NEW: a model that is *returning*, being *re-released*, or coming *back online* after being pulled is NOT a new model — that is re-availability of an existing model, so classify it "news".
 - "new_feature": a NEW product *capability* — something Claude or a Claude product can now DO that it couldn't before, or an explainer of how such a capability works. Covers Artifacts, Skills, Connectors, Plugins, MCP, Cowork, subagents, hooks, memory, and new Claude Code abilities. The test: does the tweet describe a new thing users can DO? Prefer this over "news" whenever it does, even if it reads as an explainer rather than a launch.
-- "news": product-adjacent news that is NOT a new capability. This INCLUDES distribution / availability announcements — an EXISTING model or product simply becoming available on a new cloud, platform, marketplace, or region (e.g. "Claude now on Azure / AWS / Google Cloud / Microsoft Foundry / Bedrock / Vertex", "generally available on <platform>", "Claude Desktop now on <cloud>"). A new sales / hosting channel for something that already exists is NOT a new capability. Also research/blog write-ups, partnerships, events, policy, hiring, recaps. Use sparingly.
+- "news": product-adjacent news that is NOT a new capability. This INCLUDES distribution / availability announcements — an EXISTING model or product simply becoming available on a new cloud, platform, marketplace, or region (e.g. "Claude now on Azure / AWS / Google Cloud / Microsoft Foundry / Bedrock / Vertex", "generally available on <platform>", "Claude Desktop now on <cloud>"). A new sales / hosting channel for something that already exists is NOT a new capability. This ALSO INCLUDES re-availability of an EXISTING model — a model *returning*, being *re-released*, or brought *back online* / *re-enabled* (e.g. "Fable 5 returns", "Opus 4.7 is back"), possibly bundled with updated safety/security measures or a temporary access window. A model coming back is not a new model. Also research/blog write-ups, partnerships, events, policy, hiring, recaps. Use sparingly.
 - "other": not relevant to Claude product status (memes, replies, unrelated chatter).
 
-Decision rule for availability: "X is now available on <cloud/platform/region>" → "news" (distribution of an existing thing). "Claude / the product can now do <Z>" → "new_feature" (a new capability). When a tweet just announces an existing model or product landing on a cloud/platform, classify it "news" even though it uses launch words like "available" or "generally available".
+Decision rule for availability: "X is now available on <cloud/platform/region>" → "news" (distribution of an existing thing). "<existing model> returns / is back / re-released / back online" → "news" (re-availability of an existing model, NOT a new launch). "Claude / the product can now do <Z>" → "new_feature" (a new capability). When a tweet just announces an existing model or product landing on a cloud/platform, or an existing model returning, classify it "news" even though it uses launch words like "available" or "generally available".
 
 For reset tweets, fill:
 - scope: "all_users" if it covers everyone / all plans; "partial" if a subset / percentage / "some users"; else "unknown".
@@ -208,7 +217,9 @@ For non-reset tweets, set scope="not_applicable", reset_type="not_applicable", a
 
 For new_model tweets, set model_name to the model (e.g. "Claude Fable 5"); else "".
 
-Always provide a concise bilingual title and 1-2 sentence summary: title_en/title_zh and summary_en/summary_zh (zh = 简体中文).`;
+Always provide a concise bilingual title and 1-2 sentence summary: title_en/title_zh and summary_en/summary_zh (zh = 简体中文).
+
+Title scoping rule: the title must name the actual ACTION and WHO/WHAT it applies to — never the mere OCCASION that prompted it. When a tweet is framed "Now that <occasion>, we've <action> for <scope>", do NOT make <occasion> the object of the title. Mentioning the occasion as a lead-in is fine, but the action's true scope must be explicit and must match the structured fields (for resets: an all_users reset is "everyone / 全员", not a model/product that is only the reason). Reset example — tweet "Now that Fable 5 is ready to build (again), we've reset everyone's 5-hour and weekly rate limits" → GOOD: "Fable 5 is back — usage limits reset for everyone" / "Fable 5 回归，全员用量限制重置", or plainly "Usage limits reset for everyone"; BAD: "Usage limits reset for Fable 5" / "Fable 5 使用限制重置" (Fable 5 was the reason, not what was reset).`;
 
 let clientPromise = null;
 async function getClient() {
