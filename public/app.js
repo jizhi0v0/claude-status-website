@@ -344,7 +344,9 @@ function eventCard(e) {
       <span class="event-acct">${(e.accounts && e.accounts.length ? e.accounts : [e.account]).map((a) => '@' + escapeHtml(a)).join(' · ')}</span>
       <span class="event-date">${fmtDate(e.created_at)}</span>
       ${
-        e.updated_at && new Date(e.updated_at) - new Date(e.created_at) > 60000
+        e.updated_at &&
+        new Date(e.updated_at) - new Date(e.created_at) > 60000 &&
+        fmtDate(e.updated_at) !== fmtDate(e.created_at)
           ? `<span class="event-upd">↻ ${t('updated')} ${fmtDate(e.updated_at)}</span>`
           : ''
       }
