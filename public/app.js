@@ -14,6 +14,8 @@ const I18N = {
     f_feature: '新功能',
     f_news: '新闻',
     datasrc: '状态来自 status.claude.com，动态来自官方 X 账户',
+    meta_desc:
+      '实时监测 Claude、Claude API、Claude Code 等服务是否正常，并汇总官方 X 动态：新模型、新功能、额度重置。非官方状态站。',
     allgood: 'Claude 一切正常',
     down: 'Claude 出现故障',
     warn: 'Claude 部分降级',
@@ -60,6 +62,8 @@ const I18N = {
     f_feature: 'Features',
     f_news: 'News',
     datasrc: 'Status from status.claude.com · updates from official X accounts',
+    meta_desc:
+      'Live status for Claude, the Claude API and Claude Code, plus classified official X updates: new models, features and usage resets. Unofficial.',
     allgood: 'All Systems Operational',
     down: 'Claude is down',
     warn: 'Partial degradation',
@@ -112,6 +116,9 @@ function applyStaticI18n() {
   });
   const rss = document.getElementById('rssLink');
   if (rss) rss.href = `/feed.xml?lang=${lang}`;
+  // meta description 跟随语言（利于会执行 JS 的搜索引擎）
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc) desc.setAttribute('content', t('meta_desc'));
   updateNotifyLabel();
 }
 

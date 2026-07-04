@@ -12,6 +12,52 @@
         document.title = _l === 'en' ? 'Claude Status' : 'Claude 状态站';
       } catch (e) {}
     </script>
+    <!-- SEO：描述 + 规范链接。description 默认中文（首屏 html lang=zh），
+         app.js 会按语言同步更新 description（利于执行 JS 的搜索引擎）。 -->
+    <meta
+      name="description"
+      content="实时监测 Claude、Claude API、Claude Code 等服务是否正常，并汇总官方 X 动态：新模型、新功能、额度重置。非官方状态站。"
+    />
+    <link rel="canonical" href="https://claude-status.jizhiovo.workers.dev/" />
+
+    <!-- Open Graph（X / 微信 / Slack 分享卡片；不执行 JS 的爬虫读取这里的静态值） -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Claude 状态站" />
+    <meta property="og:title" content="Claude 状态站 · 实时状态 + 官方动态" />
+    <meta
+      property="og:description"
+      content="实时监测 Claude、Claude API、Claude Code 是否正常，并汇总官方 X 动态：新模型、新功能、额度重置。非官方。"
+    />
+    <meta property="og:url" content="https://claude-status.jizhiovo.workers.dev/" />
+    <meta property="og:image" content="https://claude-status.jizhiovo.workers.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Claude 状态站 · 实时状态 + 官方动态" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Claude 状态站 · 实时状态 + 官方动态" />
+    <meta
+      name="twitter:description"
+      content="实时监测 Claude、Claude API、Claude Code 是否正常，并汇总官方 X 动态。非官方状态站。"
+    />
+    <meta name="twitter:image" content="https://claude-status.jizhiovo.workers.dev/og.png" />
+
+    <!-- 结构化数据（WebSite） -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Claude 状态站",
+        "alternateName": "Claude Status",
+        "url": "https://claude-status.jizhiovo.workers.dev/",
+        "description": "实时监测 Claude、Claude API、Claude Code 等服务是否正常，并汇总官方 X 动态。非官方状态站。",
+        "inLanguage": ["zh-CN", "en"]
+      }
+    </script>
+
     <link rel="stylesheet" href="/styles.css" />
     <link
       rel="alternate"
@@ -74,6 +120,21 @@
       <span id="notifyHintText"></span>
       <button id="notifyHintClose" aria-label="close">✕</button>
     </div>
+
+    <!-- 无 JS 兜底：本站内容由 JS 渲染；给禁用脚本的访客与部分爬虫一段可读文本。 -->
+    <noscript>
+      <div style="max-width:720px;margin:24px auto;padding:0 20px;line-height:1.7">
+        <h1>Claude 状态站</h1>
+        <p>
+          实时监测 Claude、Claude API、Claude Code 等服务是否正常，并汇总官方 X
+          动态（新模型、新功能、额度重置）。本站为非官方状态站，需启用 JavaScript 查看实时数据。
+        </p>
+        <p>
+          官方状态页：<a href="https://status.claude.com" rel="noopener">status.claude.com</a>
+          · <a href="/feed.xml?lang=zh">RSS 动态</a>
+        </p>
+      </div>
+    </noscript>
 
     <main>
       <!-- 大横幅：Claude 是否正常 -->
