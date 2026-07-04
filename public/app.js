@@ -14,6 +14,7 @@ const I18N = {
     f_feature: '新功能',
     f_news: '新闻',
     datasrc: '状态来自 status.claude.com，动态来自官方 X 账户',
+    disclaimer: '非官方站点，与 Anthropic 无关联',
     meta_desc:
       '实时监测 Claude、Claude API、Claude Code 等服务是否正常，并汇总官方 X 动态：新模型、新功能、额度重置。非官方状态站。',
     allgood: 'Claude 一切正常',
@@ -62,6 +63,7 @@ const I18N = {
     f_feature: 'Features',
     f_news: 'News',
     datasrc: 'Status from status.claude.com · updates from official X accounts',
+    disclaimer: 'Unofficial site, not affiliated with Anthropic',
     meta_desc:
       'Live status for Claude, the Claude API and Claude Code, plus classified official X updates: new models, features and usage resets. Unofficial.',
     allgood: 'All Systems Operational',
