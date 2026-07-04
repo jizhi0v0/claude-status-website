@@ -96,6 +96,19 @@ a {
   width: 1em;
   height: 1em;
 }
+/* GitHub 链接:图标按钮,与 RSS 同高对齐 */
+a.ghost-btn[title='GitHub'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+}
+a.ghost-btn[title='GitHub'] svg {
+  display: block;
+  width: 1.05em;
+  height: 1.05em;
+}
 .ghost-btn.spin {
   animation: spin 0.7s linear infinite;
   transform-origin: 50% 50%;
