@@ -41,9 +41,9 @@ export async function isValidSubscription(sub) {
   return true;
 }
 
-// 用户只关注这三类(与看板一致:other / news 不推)。
-const NOTIFY_CATEGORIES = new Set(['reset', 'new_model', 'new_feature']);
-const CAT_EMOJI = { reset: '♻️', new_model: '✨', new_feature: '🧩' };
+// 推送口径:关注类 + news(only other / sample 不推)。
+const NOTIFY_CATEGORIES = new Set(['reset', 'new_model', 'new_feature', 'news']);
+const CAT_EMOJI = { reset: '♻️', new_model: '✨', new_feature: '🧩', news: '📰' };
 
 const INDICATOR_LEVEL = { none: 0, maintenance: 1, minor: 2, major: 3, critical: 4 };
 

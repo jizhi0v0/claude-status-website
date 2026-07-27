@@ -23,12 +23,12 @@ function rfc822(d) {
 // - events: 事件数组（已按时间倒序更佳）
 // - lang: 'zh' | 'en'（标题/摘要语言；默认 zh）
 // - base: 站点根 URL（用于 channel link / atom:self），可空
-// - type: 仅含某分类；不传则排除 other/news（与看板一致）
+// - type: 仅含某分类；不传则只排除 other（与看板一致：news 照常收录）
 export function buildRss(events = [], { lang = 'zh', base = '', type = '' } = {}) {
   const L = lang === 'en' ? 'en' : 'zh';
   let list = Array.isArray(events) ? events : [];
   if (type) list = list.filter((e) => e.category === type);
-  else list = list.filter((e) => e.category !== 'other' && e.category !== 'news');
+  else list = list.filter((e) => e.category !== 'other');
   // 防御性排序:始终新→旧,不依赖传入顺序
   list = [...list].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
@@ -36,8 +36,8 @@ export function buildRss(events = [], { lang = 'zh', base = '', type = '' } = {}
   const channelTitle = L === 'zh' ? 'Claude 状态站 · 动态' : 'Claude Status · Feed';
   const channelDesc =
     L === 'zh'
-      ? '官方账户的额度重置 / 新模型 / 新功能更新'
-      : 'Resets / new models / new features from official accounts';
+      ? '官方账户的额度重置 / 新模型 / 新功能 / 动态更新'
+      : 'Resets / new models / new features / news from official accounts';
   const siteLink = base || 'https://example.com'; // 调用方(worker/server)总会传 base=请求 origin
   const selfLink = `${siteLink.replace(/\/$/, '')}/feed.xml?lang=${L}${type ? `&type=${type}` : ''}`;
   const lastBuild = rfc822(
