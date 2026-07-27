@@ -35,7 +35,9 @@ X_MAX_RESULTS = "20"
 CLASSIFY_MODE = "hybrid"
 CLASSIFIER_PROVIDER = "openai"          # DeepSeek = OpenAI 兼容
 LLM_BASE_URL = "https://api.deepseek.com"
-CLASSIFIER_MODEL = "deepseek-chat"      # DeepSeek V4 的模型名按其文档填
+# 注:旧名 deepseek-chat / deepseek-reasoner 已于 2026-07-24 15:59 UTC 下线,
+# 继续用会 400。现在只接受 deepseek-v4-flash / deepseek-v4-pro。
+CLASSIFIER_MODEL = "deepseek-v4-flash"
 
 # Web Push(VAPID):公钥/subject/私钥都用 secret 注入(见下)。公钥本身不敏感,
 # 但这里用 secret 是为了让 clone 本仓库的人各自生成自己的密钥对(npm run gen:vapid)。

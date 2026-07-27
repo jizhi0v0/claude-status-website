@@ -83,7 +83,7 @@ Pure rules misjudge "ambiguous tweets" (e.g. the Jun 19 one whose real scope was
 CLASSIFY_MODE=hybrid
 LLM_API_KEY=sk-...
 LLM_BASE_URL=https://api.deepseek.com   # default, can be omitted
-CLASSIFIER_MODEL=deepseek-chat          # set per DeepSeek's docs
+CLASSIFIER_MODEL=deepseek-v4-flash      # or deepseek-v4-pro; the old deepseek-chat is retired
 
 # Option B: Anthropic Claude
 CLASSIFY_MODE=hybrid

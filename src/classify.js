@@ -39,8 +39,9 @@ export function classifyByRules(tweet) {
   // 真·新模型 = 出现「具体模型名(系列+版本号)」+ 发布动词。
   // 否则像 "Claude Code is now available" 这种产品上线会被误判成新模型
   // ——「Claude Code / Cowork / Console」是产品,不是模型。
+  // 版本号写成 \d+(\.\d+)*,别用 [\d.]+ —— 后者会把句末的句号一起吃进去("Claude Opus 5.")。
   const modelName = tweet.text.match(
-    /\bclaude\s+(opus|sonnet|haiku|fable|mythos)\b\s*[\d.]+/i
+    /\bclaude\s+(opus|sonnet|haiku|fable|mythos)\b\s*\d+(?:\.\d+)*/i
   );
   const launchVerb =
     /(introduc|launch|unveil|announc|rolling out|now available|available now|meet |new model)/.test(
@@ -124,7 +125,7 @@ export function classifyByRules(tweet) {
   // 模型名
   let model_name = '';
   if (category === 'new_model') {
-    const m = tweet.text.match(/Claude\s+(Opus|Sonnet|Haiku|Fable|Mythos)\s*[\d.]*/i);
+    const m = tweet.text.match(/Claude\s+(Opus|Sonnet|Haiku|Fable|Mythos)(?:\s*\d+(?:\.\d+)*)?/i);
     if (m) model_name = m[0].trim();
   }
 
@@ -290,6 +291,8 @@ export async function classifyByOpenAI(tweet) {
     body.thinking = { type: 'enabled' };
     body.reasoning_effort = config.reasoningEffort; // 'high' | 'max'
   } else {
+    // V4 的 thinking 默认是 enabled,必须显式关掉才等价于过去的 deepseek-chat。
+    body.thinking = { type: 'disabled' };
     body.temperature = 0;
   }
 
@@ -331,6 +334,7 @@ async function dedupOpenAI(user) {
       model: config.classifierModel,
       stream: false,
       temperature: 0,
+      thinking: { type: 'disabled' }, // 判重是小任务,不用思考模式(V4 默认开)
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: DEDUP_SYS },

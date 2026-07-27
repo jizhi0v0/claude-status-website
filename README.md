@@ -83,7 +83,7 @@ X_ACCOUNTS=ClaudeDevs,AnthropicAI,claudeai
 CLASSIFY_MODE=hybrid
 LLM_API_KEY=sk-...
 LLM_BASE_URL=https://api.deepseek.com   # 默认值，可省
-CLASSIFIER_MODEL=deepseek-chat          # DeepSeek V4 按其文档填
+CLASSIFIER_MODEL=deepseek-v4-flash      # 或 deepseek-v4-pro；旧名 deepseek-chat 已下线
 
 # 方案 B：Anthropic Claude
 CLASSIFY_MODE=hybrid

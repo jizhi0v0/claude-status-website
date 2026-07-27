@@ -61,7 +61,7 @@ export function configure(source = {}) {
     llmBaseUrl: (env.LLM_BASE_URL || 'https://api.deepseek.com').replace(/\/$/, ''),
     reasoningEffort: env.REASONING_EFFORT || '', // DeepSeek V4 思考深度:'high' | 'max'(留空=不开思考)
     classifierModel:
-      env.CLASSIFIER_MODEL || (provider === 'openai' ? 'deepseek-chat' : 'claude-opus-4-8'),
+      env.CLASSIFIER_MODEL || (provider === 'openai' ? 'deepseek-v4-flash' : 'claude-opus-4-8'),
 
     pollIntervalSeconds: Math.max(Number(env.POLL_INTERVAL_SECONDS) || 600, 60),
     refreshToken: env.REFRESH_TOKEN || '',
